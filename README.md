@@ -24,12 +24,14 @@
 
 ### 部署
 
-兩條路都已經設定好，選一條即可，不需要再調任何東西：
+正式網址：**https://klmtseng.github.io/badminton-pose-tracker/**
 
-| | 怎麼做 | 網址 |
+推到 `main` 就會自動部署，不需要任何額外步驟。
+
+| | 設定 | 網址 |
 | --- | --- | --- |
-| **GitHub Pages** | repo Settings → Pages → Source 選 `GitHub Actions` | `https://<user>.github.io/badminton-pose-tracker/` |
-| **Netlify** | 在 Netlify 連結這個 repo，其他留空 | `https://<project>.netlify.app` |
+| **GitHub Pages**（目前使用） | Settings → Pages → Source：`GitHub Actions` | `https://klmtseng.github.io/badminton-pose-tracker/` |
+| **Netlify**（備用） | 在 Netlify 連結這個 repo，其餘留空 | `https://<project>.netlify.app` |
 
 兩者都用同一支 `scripts/build-site.sh` 組出 `site/`，只放瀏覽器需要的檔案——
 訓練程式、notebook 和測試留在 repo 裡但不會被發佈。
