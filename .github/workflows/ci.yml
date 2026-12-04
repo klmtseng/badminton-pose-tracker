@@ -44,6 +44,11 @@ jobs:
       pages: write
       id-token: write
       contents: read
+      # Declaring a permissions block sets every scope NOT listed to `none`,
+      # and deploy-pages reads the artifact it is given back through the
+      # Actions API. Without this it uploads the site successfully and then
+      # reports "No artifacts named github-pages were found".
+      actions: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -55,6 +60,13 @@ jobs:
       # script runs on Netlify, so the two hosts cannot drift apart.
       - name: Assemble site
         run: bash scripts/build-site.sh
+
+      # Fail loudly here rather than letting an empty directory sail through
+      # upload and surface two steps later as a missing artifact.
+      - name: Check the site is not empty
+        run: |
+          test -f site/index.html || { echo "site/index.html missing"; exit 1; }
+          echo "$(find site -type f | wc -l) files, $(du -sh site | cut -f1)"
 
       - uses: actions/upload-pages-artifact@v3
         with:
