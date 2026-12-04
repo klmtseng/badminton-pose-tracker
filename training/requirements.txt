@@ -11,8 +11,12 @@ torch>=2.1
 numpy>=1.24
 pillow>=10.0
 opencv-python>=4.8        # video decode in prepare.py / infer.py
+matplotlib>=3.7           # the notebook's label-check and metric plots
 
 # ONNX export. torch.onnx's current exporter delegates to onnxscript, so it is
 # required even though nothing imports it directly.
 onnxscript>=0.1
 onnxruntime>=1.17         # used to verify the export matches PyTorch
+
+# Only for running the notebook locally; not needed on Colab, which has its own.
+# pip install jupyterlab

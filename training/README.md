@@ -57,7 +57,21 @@ python -m tracknet.infer --checkpoint runs/tracknet/best.pt \
     --video rally.mp4 --csv rally_ball.csv --overlay rally_tracked.mp4
 ```
 
-Colab 版本見 [`notebooks/tracknet_badminton.ipynb`](../notebooks/tracknet_badminton.ipynb)。
+### Notebook
+
+同一份 notebook **在 Colab 和本機 Jupyter 都能跑**，不需要改任何東西——
+第 1 節會自己判斷環境、找到（或 clone）程式碼、設好路徑。
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/klmtseng/badminton-pose-tracker/blob/main/notebooks/tracknet_badminton.ipynb)
+
+本機：
+
+```bash
+pip install -r training/requirements.txt jupyterlab
+jupyter lab notebooks/tracknet_badminton.ipynb
+```
+
+本機沒有 CUDA 的話訓練會慢上幾十倍，建議只用本機看資料、調標註，訓練丟 Colab。
 
 ### 資料格式
 

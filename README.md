@@ -97,6 +97,26 @@ App 啟動時會自動偵測 `vendor/`，有就優先用本機檔案，沒有才
 
 ---
 
+## 進階：訓練自己的羽球偵測模型
+
+[`training/`](training/README.md) 有一套完整的 TrackNetV2 PyTorch 實作，
+搭配一份 **Colab 和本機 Jupyter 都能跑**的 notebook——不需要改任何設定，
+它會自己判斷環境、找到程式碼、設好路徑。
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/klmtseng/badminton-pose-tracker/blob/main/notebooks/tracknet_badminton.ipynb)
+
+本機跑：
+
+```bash
+pip install -r training/requirements.txt jupyterlab
+jupyter lab notebooks/tracknet_badminton.ipynb
+```
+
+**App 完全不需要它。** 內建的影格差分追蹤不用訓練，在背景乾淨、球速中等的
+影片上已經可用。訓練流程是為了追求更高的準度上限，但請先讀
+[那份 README 的第一段](training/README.md)——它講的 domain shift 是這類專案
+最常見的翻車點，而且在訓練曲線上完全看不出來。
+
 ## 技術選型
 
 ### 為什麼是 MediaPipe 而不是 YOLO-Pose
