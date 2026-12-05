@@ -43,6 +43,9 @@ Skip connection 用 concat（U-Net 式）而非相加：要定位一個 3 像素
 ```bash
 pip install -r training/requirements.txt
 
+# 0. 把下載來的資料集整理成統一命名，並檢查標註對不對得上影片
+python -c "from tracknet.ingest import normalise_into; print(normalise_into('downloaded/', 'raw/').summary())"
+
 # 1. 影片 + 標註 CSV  ->  逐幀 JPG
 python -m tracknet.prepare --src raw/ --dst data/
 
@@ -72,6 +75,31 @@ jupyter lab notebooks/tracknet_badminton.ipynb
 ```
 
 本機沒有 CUDA 的話訓練會慢上幾十倍，建議只用本機看資料、調標註，訓練丟 Colab。
+
+### 去哪裡拿資料
+
+| 來源 | 有逐幀羽球座標？ | 備註 |
+| --- | --- | --- |
+| **CoachAI / NYCU Shuttlecock Trajectory Dataset** | ✅ `Frame,Visibility,X,Y` | 為 TrackNet/TrackNetV2 製作，約 5.5–7.7 萬幀，**含業餘比賽**。欄位與本管線完全一致 |
+| ETH Zurich ANYmal 機器人打羽球 | ❌ | 強化學習**控制**論文（Science Robotics 2025），沒有釋出資料集 |
+| ShuttleSet / CoachAI 戰術資料 | ❌ | 擊球類型等戰術標註，不是球的座標 |
+| YouTube 比賽影片 | ❌ | 無標註，且下載違反服務條款 |
+
+原始官方下載連結可能已失效，社群有重新上傳版本——所以程式裡不寫死任何網址，
+由 `ingest.py` 接受你拿到的資料夾或壓縮檔。
+
+### 整理與檢查（`ingest.py`）
+
+公開資料集的目錄結構各不相同，而且有兩個會**靜默**毀掉訓練的坑：
+
+**跨比賽檔名碰撞。** TrackNetV2 的片段叫 `1_01_00` 這種名字，每個 match 資料夾都有同名檔。
+按檔名攤平會互相覆蓋，唯一症狀是資料集莫名其妙變小。`normalise_into` 用資料夾名稱
+限定檔名（`Pro_match1_1_01_00`），並在報告裡說有幾個碰撞被處理掉。
+
+**標註對不上影片。** 座標在別的解析度、幀數對不上、1-based 匯出導致整體位移一幀。
+這些都不會報錯，只會訓練出永遠不收斂的模型。`validate_pair` 會把座標範圍跟影片實際
+解析度比對、檢查幀數、抓出整支都標成看不見的片段——**回報而不是拋錯**，
+因為一支壞片段不該讓整個資料集不能用。
 
 ### 資料格式
 
@@ -144,8 +172,11 @@ Frame,Visibility,X,Y
 python -m pytest test_tracknet.py -q
 ```
 
-22 項，涵蓋熱力圖生成與邊界裁切、標註讀取（缺幀補洞而非位移、BOM、大小寫）、
+32 項，涵蓋熱力圖生成與邊界裁切、標註讀取（缺幀補洞而非位移、BOM、大小寫）、
 視窗索引、解析度換算、五類指標、按片段切分，以及模型形狀與反向傳播。
 
-沒有安裝 torch 時，依賴 torch 的 4 項會自動跳過，其餘 18 項照常執行——
+另有 10 項涵蓋資料集整理：巢狀與扁平兩種目錄結構、跨比賽同名片段必須全部保留、
+未配對檔案要被回報而非默默丟掉、重複執行不得出錯，以及標註驗證的各種失敗情況。
+
+沒有安裝 torch 時，依賴 torch 的 4 項會自動跳過，其餘 28 項照常執行——
 專案根目錄的 CI 只安裝 `requirements.txt`，不會為了跑測試拉進整個 CUDA 堆疊。
