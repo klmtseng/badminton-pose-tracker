@@ -10,6 +10,10 @@
 > 不是本 App 送的，目前沒有官方開關可以關掉。若完全不想有任何外連，
 > 請先執行 `npm run assets` 自架資源，再用防火牆或 CSP 擋掉該網域。
 
+> **接手這個專案？** 先讀 [`docs/HANDOFF.md`](docs/HANDOFF.md)——
+> 所有設計決策的理由、已驗證的範圍、已知限制，以及待辦事項。
+> 用 Claude Code 開發的話，[`CLAUDE.md`](CLAUDE.md) 會自動載入。
+
 ---
 
 ## 怎麼用
